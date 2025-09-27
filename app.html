@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Shoply — Amazon-like Demo Store</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#eaedf2;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --blue:#146EB4;       /* search button / accent */
+      --yellow:#FFB200;     /* cart badge / accent */
+      --max-w:1300px;
+      --radius:10px;
+      --shadow: 0 6px 22px rgba(2,6,23,0.12);
+      --glass: rgba(255,255,255,0.85);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial;
+      background:linear-gradient(180deg,var(--bg),#fff);
+      color:#041025;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* Container */
+    .container{max-width:var(--max-w); margin:0 auto; padding:16px;}
+
+    /* Header */
+    header.site-header{
+      position:sticky; top:0; z-index:60; background:linear-gradient(180deg,white, rgba(255,255,255,0.95));
+      border-bottom:1px solid rgba(10,20,40,0.04);
+      backdrop-filter: blur(6px);
+    }
+    .topbar{display:flex;align-items:center;gap:12px;padding:10px 16px;}
+    .logo{
+      display:flex; align-items:center; gap:8px;
+      font-weight:800; font-size:20px; color:var(--blue);
+    }
+    .logo-mark{
+      width:38px;height:32px;background:linear-gradient(180deg,var(--blue),#0b4b7f);
+      border-radius:6px; display:inline-flex;align-items:center;justify-content:center;color:white;font-weight:700;
+    }
+    /* Search */
+    .search-row{display:flex;flex:1;align-items:center;gap:8px}
+    .search-input{
+      flex:1; padding:12px 14px;border-radius:6px;border:1px solid #e6e9ef; font-size:14px;
+      box-shadow: 0 2px 10px rgba(12,20,40,0.03);
+    }
+    .search-btn{background:var(--blue); color:white; padding:11px 14px;border-radius:6px;border:none; font-weight:600; cursor:pointer}
+    /* Right actions */
+    .actions{display:flex; gap:12px; align-items:center;}
+    .account{font-size:13px;color:var(--muted)}
+    .cart-btn{position:relative;background:var(--yellow);border-radius:8px;padding:8px 12px;border:none;cursor:pointer;font-weight:700}
+    .cart-badge{position:absolute;right:-6px;top:-6px;background:#111;color:white;padding:4px 7px;border-radius:999px;font-size:12px; font-weight:700}
+
+    /* NAV strip */
+    .nav-strip{display:flex;align-items:center;gap:12px;padding:8px 16px;background:#0e3a66;color:white;font-size:14px}
+    .nav-strip a{color:rgba(255,255,255,0.95); text-decoration:none; font-weight:600}
+
+    /* Hero */
+    .hero{margin-top:18px;border-radius:12px;overflow:hidden;display:grid;grid-template-columns:1fr 380px;gap:14px}
+    @media (max-width:980px){ .hero{grid-template-columns:1fr} .hero-right{order:2} }
+    .hero-left{
+      background: linear-gradient(90deg,#f7fbff,#ffffff);
+      padding:18px;border-radius:12px; display:flex;flex-direction:column; gap:12px; justify-content:center;
+      box-shadow:var(--shadow);
+    }
+    .carousel{height:320px;border-radius:10px;overflow:hidden;position:relative;background:#ddd}
+    .carousel img{width:100%;height:100%;object-fit:cover;display:block}
+    .carousel .indicators{position:absolute;left:12px;bottom:12px;display:flex;gap:8px}
+    .carousel .indicators button{width:10px;height:10px;border-radius:99px;border:none;background:rgba(0,0,0,0.35)}
+    .carousel .indicators button.active{background:var(--yellow)}
+    .hero-right{background:linear-gradient(180deg,#fff,#fafafa);padding:12px;border-radius:12px;box-shadow:var(--shadow);height:100%}
+    .deal {display:flex;flex-direction:column;gap:6px}
+    .deal .title{font-weight:700}
+    .deal .price{font-size:20px;font-weight:800;color:#021a40}
+
+    /* Sections */
+    section.section{margin-top:20px}
+    .section-header{display:flex;align-items:center;justify-content:space-between}
+    .section-title{font-size:18px;font-weight:700}
+    .see-all{font-size:13px;color:var(--muted)}
+
+    /* Grid / cards */
+    .product-grid{
+      display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:12px;
+    }
+    @media (max-width:1200px){ .product-grid{grid-template-columns:repeat(3,1fr)} }
+    @media (max-width:900px){ .product-grid{grid-template-columns:repeat(2,1fr)} }
+    @media (max-width:560px){ .product-grid{grid-template-columns:repeat(1,1fr)} }
+
+    .product{
+      background:var(--card); border-radius:10px; padding:12px; box-shadow:0 6px 18px rgba(2,6,23,0.06);
+      display:flex;flex-direction:column; gap:8px; transition:transform .18s ease;
+    }
+    .product:hover{transform:translateY(-6px)}
+    .product img{width:100%;height:180px;object-fit:cover;border-radius:8px}
+    .product .title{font-size:15px; font-weight:600; color:#03102a; min-height:44px}
+    .meta{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+    .price-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .price{font-weight:800;font-size:18px}
+    .add{background:var(--blue);color:white;border:none;padding:8px 10px;border-radius:6px;font-weight:700;cursor:pointer}
+
+    /* Rating stars */
+    .stars{color:#f59e0b;font-weight:700}
+
+    /* Modal quick view */
+    .modal {
+      position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:120;
+      background:linear-gradient(rgba(4,8,18,0.35), rgba(4,8,18,0.35));
+    }
+    .modal.open{display:flex}
+    .modal-card{width:900px; max-width:95%; background:var(--card); border-radius:12px; overflow:hidden; display:flex; gap:0; box-shadow:var(--shadow)}
+    .modal-left{flex:1;padding:18px}
+    .modal-right{width:420px;padding:18px;border-left:1px solid #f3f5f8}
+
+    /* Cart drawer */
+    .cart-drawer{
+      position:fixed; right:0; top:0; height:100vh; width:420px; background:var(--card); box-shadow:-18px 0 40px rgba(2,6,23,0.12);
+      transform:translateX(110%); transition:transform .28s ease; z-index:110; display:flex; flex-direction:column;
+    }
+    .cart-drawer.open{transform:translateX(0)}
+    .cart-head{padding:16px;border-bottom:1px solid #f3f5f8;display:flex;align-items:center;justify-content:space-between}
+    .cart-body{padding:12px;overflow:auto;flex:1}
+    .cart-item{display:flex; gap:12px; padding:10px; align-items:center; border-radius:10px}
+    .cart-item img{width:84px;height:64px;object-fit:cover;border-radius:6px}
+    .qty{display:flex;align-items:center;gap:8px}
+    .checkout{padding:12px;border-top:1px solid #f3f5f8}
+
+    /* Footer */
+    footer{margin-top:28px;padding:28px;background:linear-gradient(180deg,#f8fafc,#fff);border-top:1px solid #eef2f6}
+    .footer-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+    @media (max-width:820px){ .footer-grid{grid-template-columns:repeat(2,1fr)} }
+    @media (max-width:560px){ .footer-grid{grid-template-columns:1fr} }
+
+    /* Utilities */
+    .muted{color:var(--muted)}
+    button.btn-ghost{background:transparent;border:1px solid #e6e9ef;padding:8px;border-radius:6px;cursor:pointer}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container topbar">
+      <div class="logo" aria-hidden="true">
+        <div class="logo-mark">S</div>
+        Shoply
+      </div>
+
+      <div class="search-row" role="search">
+        <input id="searchInput" class="search-input" placeholder="Search products, brands and categories" aria-label="Search" />
+        <button id="searchBtn" class="search-btn">Search</button>
+      </div>
+
+      <div class="actions">
+        <div class="account">
+          <div style="font-size:12px">Hello, Sign in</div>
+          <div style="font-weight:700">Account & Lists</div>
+        </div>
+        <button id="openCart" class="cart-btn" aria-label="Open cart">
+          Cart
+          <span id="cartCount" class="cart-badge">0</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="nav-strip">
+      <div class="container" style="display:flex;gap:18px;align-items:center">
+        <a href="#">All</a>
+        <a href="#">Today's Deals</a>
+        <a href="#">Customer Service</a>
+        <a href="#">Gift Cards</a>
+        <a href="#">Sell</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-left">
+        <div class="carousel" id="carousel">
+          <img id="carouselImg" src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.0.3&s=abc" alt="Deals banner">
+          <div class="indicators" id="carouselIndicators"></div>
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:12px; flex-wrap:wrap">
+          <div style="flex:1;min-width:180px;background:white;border-radius:8px;padding:12px;box-shadow:var(--shadow)">
+            <div class="muted">Special Offer</div>
+            <div style="font-weight:800;font-size:18px;margin-top:6px">Up to 50% off selected items</div>
+            <div style="margin-top:8px"><button class="btn-ghost">Shop deals</button></div>
+          </div>
+
+          <div style="flex:1;min-width:180px;background:white;border-radius:8px;padding:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center">
+            <div class="muted">Prime</div>
+            <div style="font-weight:800;font-size:18px;margin-top:6px">Try 30 days free</div>
+            <div style="margin-top:8px"><button class="btn-ghost">Learn more</button></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="hero-right">
+        <div class="deal">
+          <div class="muted">Limited time</div>
+          <div class="title">Echo Dot — Smart speaker with Alexa</div>
+          <div class="price">$29.99</div>
+          <div style="margin-top:8px">
+            <button class="add" data-id="p100">Add to Cart</button>
+          </div>
+        </div>
+
+        <hr style="margin:12px 0;border:none;border-top:1px solid #f3f5f8">
+
+        <div class="muted">Best sellers</div>
+        <ul style="margin:8px 0;padding-left:16px;color:var(--muted);font-size:14px">
+          <li>Wireless Earbuds</li>
+          <li>Smartphones</li>
+          <li>Home & Kitchen</li>
+        </ul>
+      </aside>
+    </div>
+
+    <!-- Sections -->
+    <section class="section">
+      <div class="section-header">
+        <div class="section-title">Top picks for you</div>
+        <div class="see-all">See all</div>
+      </div>
+
+      <div id="gridTop" class="product-grid"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div class="section-title">Deals of the day</div>
+        <div class="see-all">See all</div>
+      </div>
+
+      <div id="gridDeals" class="product-grid"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div class="section-title">Recommended for you</div>
+        <div class="see-all">See all</div>
+      </div>
+
+      <div id="gridRec" class="product-grid"></div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <div class="footer-grid">
+        <div>
+          <h4 style="margin:0 0 8px 0">Get to Know Us</h4>
+          <div class="muted">About Shoply</div>
+          <div class="muted">Careers</div>
+        </div>
+        <div>
+          <h4 style="margin:0 0 8px 0">Make Money with Us</h4>
+          <div class="muted">Sell on Shoply</div>
+          <div class="muted">Affiliate Program</div>
+        </div>
+        <div>
+          <h4 style="margin:0 0 8px 0">Let Us Help You</h4>
+          <div class="muted">Help Center</div>
+          <div class="muted">Returns</div>
+        </div>
+        <div>
+          <h4 style="margin:0 0 8px 0">Payment & Delivery</h4>
+          <div class="muted">Shipping Rates</div>
+          <div class="muted">Payment Methods</div>
+        </div>
+      </div>
+      <div style="margin-top:16px;text-align:center;color:var(--muted)">© Shoply — Demo store</div>
+    </footer>
+  </main>
+
+  <!-- Modal Quick View -->
+  <div id="modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-left">
+        <img id="modalImg" src="" alt="product image" style="width:100%;height:360px;object-fit:cover;border-radius:8px">
+        <div style="margin-top:12px">
+          <div id="modalTitle" style="font-weight:800"></div>
+          <div id="modalRating" class="muted" style="margin-top:6px"></div>
+        </div>
+      </div>
+      <div class="modal-right">
+        <div id="modalPrice" style="font-weight:900;font-size:24px"></div>
+        <div style="margin-top:12px">
+          <label>Quantity</label>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button id="modalQtyDec" class="btn-ghost">-</button>
+            <div id="modalQty" style="min-width:28px;text-align:center;padding:8px;border:1px solid #eee;border-radius:6px">1</div>
+            <button id="modalQtyInc" class="btn-ghost">+</button>
+          </div>
+        </div>
+
+        <div style="margin-top:18px;display:flex;gap:8px">
+          <button id="modalAdd" class="add" style="flex:1">Add to Cart</button>
+          <button id="modalClose" class="btn-ghost">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart Drawer -->
+  <aside id="cartDrawer" class="cart-drawer" aria-hidden="true">
+    <div class="cart-head">
+      <div style="font-weight:800">Your cart</div>
+      <div><button id="closeCart" class="btn-ghost">Close</button></div>
+    </div>
+
+    <div class="cart-body" id="cartBody">
+      <div style="padding:20px;color:var(--muted)">Your cart is empty</div>
+    </div>
+
+    <div class="checkout">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div class="muted">Subtotal</div>
+        <div id="cartSubtotal" style="font-weight:800">$0.00</div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button id="checkoutBtn" style="flex:1;background:var(--blue);color:white;padding:12px;border-radius:8px;border:none;font-weight:800">Proceed to checkout</button>
+        <button id="clearCart" class="btn-ghost" style="flex:1">Clear</button>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    /**********************
+     * Demo product dataset
+     **********************/
+    const PRODUCTS = [
+      {id:'p1', title:'Wireless Noise-Cancelling Headphones', price:129.99, rating:4.6, img:'https://images.unsplash.com/photo-1585386959984-a415522b1a7d?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=1'},
+      {id:'p2', title:'Slim Laptop 14" — 16GB RAM', price:899.00, rating:4.7, img:'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=2'},
+      {id:'p3', title:'Smartphone — 256GB, Dual Camera', price:599.00, rating:4.5, img:'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=3'},
+      {id:'p4', title:'4K UHD Monitor 27"', price:299.99, rating:4.4, img:'https://images.unsplash.com/photo-1587829741301-dc798b82b3f3?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=4'},
+      {id:'p5', title:'Mechanical Gaming Keyboard RGB', price:79.99, rating:4.3, img:'https://images.unsplash.com/photo-1515879218367-8466d910aaa4?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=5'},
+      {id:'p6', title:'Smartwatch Series 6', price:199.99, rating:4.2, img:'https://images.unsplash.com/photo-1516574187841-cb9cc2ca948b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=6'},
+      {id:'p7', title:'Portable Bluetooth Speaker', price:49.00, rating:4.1, img:'https://images.unsplash.com/photo-1518444026661-1dfc9c1a8b9b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=7'},
+      {id:'p8', title:'Espresso Coffee Machine', price:199.99, rating:4.5, img:'https://images.unsplash.com/photo-1498804103079-a6351b050096?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=8'},
+      {id:'p9', title:'Fitness Tracker Band', price:39.99, rating:4.0, img:'https://images.unsplash.com/photo-1504639725590-34d0984388bd?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9'},
+      {id:'p10', title:'Home Security Camera (2-pack)', price:129.00, rating:4.4, img:'https://images.unsplash.com/photo-1503602642458-232111445657?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=10'}
+    ];
+
+    /**********************
+     * App state & helpers
+     **********************/
+    let cart = JSON.parse(localStorage.getItem('shoply_cart') || '{}');
+    const cartCountEl = document.getElementById('cartCount');
+    const cartBody = document.getElementById('cartBody');
+    const cartSubtotalEl = document.getElementById('cartSubtotal');
+
+    function format(n){ return '$' + n.toFixed(2); }
+    function saveCart(){ localStorage.setItem('shoply_cart', JSON.stringify(cart)); renderCart(); }
+
+    /**********************
+     * Render product grids
+     **********************/
+    function createProductCard(p){
+      const el = document.createElement('div');
+      el.className = 'product';
+      el.innerHTML = `
+        <img loading="lazy" src="${p.img}" alt="${p.title}">
+        <div class="title">${p.title}</div>
+        <div class="meta"><div class="stars">${'★'.repeat(Math.round(p.rating))}</div><div class="muted" style="margin-left:6px">${p.rating.toFixed(1)}</div></div>
+        <div class="price-row">
+          <div class="price">${format(p.price)}</div>
+          <div><button class="add" data-id="${p.id}">Add</button></div>
+        </div>
+      `;
+      // quick view on image click
+      el.querySelector('img').addEventListener('click', ()=> openModalWith(p));
+      // add button
+      el.querySelector('.add').addEventListener('click', ()=> { addToCart(p.id); bumpAnimation(el.querySelector('.add')); });
+      return el;
+    }
+
+    function renderGrids(){
+      const gridTop = document.getElementById('gridTop');
+      const gridDeals = document.getElementById('gridDeals');
+      const gridRec = document.getElementById('gridRec');
+      gridTop.innerHTML = ''; gridDeals.innerHTML = ''; gridRec.innerHTML = '';
+
+      // distribute sample items
+      PRODUCTS.slice(0,8).forEach(p => gridTop.appendChild(createProductCard(p)));
+      PRODUCTS.slice(2,10).forEach(p => gridDeals.appendChild(createProductCard(p)));
+      PRODUCTS.slice(4).concat(PRODUCTS.slice(0,2)).forEach(p => gridRec.appendChild(createProductCard(p)));
+    }
+
+    /**********************
+     * Cart UI
+     **********************/
+    function renderCart(){
+      const items = Object.values(cart);
+      const totalCount = items.reduce((s,i)=>s+i.qty,0);
+      const subtotal = items.reduce((s,i)=>s + i.qty * i.price,0);
+      cartCountEl.textContent = totalCount;
+      cartSubtotalEl.textContent = format(subtotal);
+
+      if(items.length === 0){
+        cartBody.innerHTML = '<div style="padding:20px;color:var(--muted)">Your cart is empty</div>';
+        return;
+      }
+      cartBody.innerHTML = '';
+      items.forEach(it => {
+        const row = document.createElement('div');
+        row.className = 'cart-item';
+        row.innerHTML = `
+          <img src="${it.img}" alt="${it.title}">
+          <div style="flex:1">
+            <div style="font-weight:700">${it.title}</div>
+            <div class="muted" style="margin-top:6px">${format(it.price)} • <span class="muted">${it.qty} ×</span></div>
+            <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+              <div class="qty">
+                <button class="btn-ghost" data-decr="${it.id}">-</button>
+                <div style="min-width:28px;text-align:center">${it.qty}</div>
+                <button class="btn-ghost" data-incr="${it.id}">+</button>
+              </div>
+              <button class="btn-ghost" data-rem="${it.id}">Remove</button>
+            </div>
+          </div>
+        `;
+        cartBody.appendChild(row);
+      });
+    }
+
+    // Add / update / remove
+    function addToCart(id, qty=1){
+      const p = PRODUCTS.find(x=>x.id===id) || (id==='p100' ? {id:'p100', title:'Echo Dot (Demo)', price:29.99, rating:4.4, img:'https://images.unsplash.com/photo-1585386959984-a415522b1a7d?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=11'} : null);
+      if(!p) return;
+      if(!cart[id]) cart[id] = {...p, qty:0};
+      cart[id].qty += qty;
+      if(cart[id].qty <= 0) delete cart[id];
+      saveCart();
+    }
+    function updateQty(id, delta){
+      if(!cart[id]) return;
+      cart[id].qty += delta;
+      if(cart[id].qty <= 0) delete cart[id];
+      saveCart();
+    }
+    function removeFromCart(id){
+      if(cart[id]) delete cart[id];
+      saveCart();
+    }
+
+    /**********************
+     * Modal quick view
+     **********************/
+    const modal = document.getElementById('modal');
+    const modalImg = document.getElementById('modalImg');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalPrice = document.getElementById('modalPrice');
+    const modalRating = document.getElementById('modalRating');
+    const modalQtyEl = document.getElementById('modalQty');
+    let modalQty = 1;
+    let modalProduct = null;
+
+    function openModalWith(p){
+      modalProduct = p;
+      modalImg.src = p.img;
+      modalTitle.textContent = p.title;
+      modalPrice.textContent = format(p.price);
+      modalRating.textContent = `${'★'.repeat(Math.round(p.rating))}  (${p.rating.toFixed(1)})`;
+      modalQty = 1;
+      modalQtyEl.textContent = modalQty;
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden','false');
+    }
+    document.getElementById('modalClose').addEventListener('click', ()=> closeModal());
+    document.getElementById('modalQtyInc').addEventListener('click', ()=> { modalQty++; modalQtyEl.textContent = modalQty; });
+    document.getElementById('modalQtyDec').addEventListener('click', ()=> { if(modalQty>1) modalQty--; modalQtyEl.textContent = modalQty; });
+    document.getElementById('modalAdd').addEventListener('click', ()=>{
+      if(modalProduct){ addToCart(modalProduct.id, modalQty); closeModal(); openCartDrawer(); }
+    });
+    modal.addEventListener('click', (e)=> { if(e.target === modal) closeModal(); });
+    function closeModal(){ modal.classList.remove('open'); modal.setAttribute('aria-hidden','true'); }
+
+    /**********************
+     * Carousel (simple)
+     **********************/
+    const carouselImg = document.getElementById('carouselImg');
+    const carouselIndicators = document.getElementById('carouselIndicators');
+    const slides = [
+      'https://images.unsplash.com/photo-1513708928675-2d1a1d1aab6d?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.0.3&s=12',
+      'https://images.unsplash.com/photo-1503602642458-232111445657?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.0.3&s=13',
+      'https://images.unsplash.com/photo-1496180727794-817822f65950?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.0.3&s=14'
+    ];
+    let slideIndex = 0;
+    function setSlide(i){
+      slideIndex = (i + slides.length) % slides.length;
+      carouselImg.src = slides[slideIndex];
+      Array.from(carouselIndicators.children).forEach((b,idx)=> b.classList.toggle('active', idx===slideIndex));
+    }
+    slides.forEach((s, idx)=>{
+      const b = document.createElement('button');
+      b.addEventListener('click', ()=> setSlide(idx));
+      if(idx===0) b.classList.add('active');
+      carouselIndicators.appendChild(b);
+    });
+    setInterval(()=> setSlide(slideIndex+1), 5000);
+
+    /**********************
+     * Cart drawer open/close & events
+     **********************/
+    const cartDrawer = document.getElementById('cartDrawer');
+    function openCartDrawer(){ cartDrawer.classList.add('open'); cartDrawer.setAttribute('aria-hidden','false'); }
+    function closeCartDrawer(){ cartDrawer.classList.remove('open'); cartDrawer.setAttribute('aria-hidden','true'); }
+    document.getElementById('openCart').addEventListener('click', ()=> { renderCart(); openCartDrawer(); });
+    document.getElementById('closeCart').addEventListener('click', ()=> closeCartDrawer());
+    document.getElementById('checkoutBtn').addEventListener('click', ()=> alert('Checkout is a demo — integrate a real flow in production'));
+    document.getElementById('clearCart').addEventListener('click', ()=> { cart={}; saveCart(); });
+
+    // Delegated cart controls
+    cartBody.addEventListener('click', (e)=>{
+      const incr = e.target.closest('[data-incr]');
+      const decr = e.target.closest('[data-decr]');
+      const rem = e.target.closest('[data-rem]');
+      if(incr){ updateQty(incr.getAttribute('data-incr'), 1); return; }
+      if(decr){ updateQty(decr.getAttribute('data-decr'), -1); return; }
+      if(rem){ removeFromCart(rem.getAttribute('data-rem')); return; }
+    });
+
+    // Product grid add buttons (delegation)
+    document.addEventListener('click', (e)=>{
+      const add = e.target.closest('[data-id]');
+      if(add){
+        const id = add.getAttribute('data-id');
+        addToCart(id);
+        openCartDrawer();
+      }
+    });
+
+    /**********************
+     * Search & UI helpers
+     **********************/
+    document.getElementById('searchBtn').addEventListener('click', applySearch);
+    document.getElementById('searchInput').addEventListener('keypress', (e)=> { if(e.key === 'Enter') applySearch(); });
+
+    function applySearch(){
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const matches = PRODUCTS.filter(p => p.title.toLowerCase().includes(q));
+      // show matches by replacing gridTop
+      document.getElementById('gridTop').innerHTML = '';
+      if(matches.length === 0){
+        document.getElementById('gridTop').innerHTML = '<div style="padding:18px;color:var(--muted)">No results</div>';
+        return;
+      }
+      matches.forEach(p => document.getElementById('gridTop').appendChild(createProductCard(p)));
+      window.scrollTo({top: 200, behavior:'smooth'});
+    }
+
+    // little bounce animation
+    function bumpAnimation(el){
+      el.animate([{transform:'scale(0.96)'},{transform:'scale(1.02)'},{transform:'scale(1)'}], {duration:250});
+    }
+
+    /**********************
+     * Init app
+     **********************/
+    renderGrids();
+    renderCart();
+
+    // listen to delegated cart button clicks inside the cart area (dynamically created nodes)
+    cartBody.addEventListener('click', (e)=>{
+      if(e.target.closest('[data-incr]')) updateQty(e.target.closest('[data-incr]').getAttribute('data-incr'), 1);
+      if(e.target.closest('[data-decr]')) updateQty(e.target.closest('[data-decr]').getAttribute('data-decr'), -1);
+      if(e.target.closest('[data-rem]')) removeFromCart(e.target.closest('[data-rem]').getAttribute('data-rem'));
+    });
+
+    // keyboard ESC closes modal or drawer
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'Escape'){
+        closeModal();
+        closeCartDrawer();
+      }
+    });
+  </script>
+</body>
+</html>
